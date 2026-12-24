@@ -1,22 +1,12 @@
 # VODKA
 
-**[🌐 vodka.build](https://vodka.build/)** · **[💬 Join VODKA on Fluxer](https://fluxer.gg/KWtkSeP9)** · **[☕ Support on Ko-fi](https://ko-fi.com/skuza)**
-
-> [!CAUTION]
-> **Official downloads only — the ONLY official VODKA website is [vodka.build](https://vodka.build/).** Any other site claiming to be VODKA is fake. Impersonators have distributed malware alongside the launcher.
+> Este repositorio es una copia pública de desarrollo.
 >
-> Download VODKA only from **[vodka.build](https://vodka.build/)**, **[GitHub Releases](https://github.com/skuza-oss/vodka/releases)**, or the official mirror **[git.gtahub.st/skuza/vodka](https://git.gtahub.st/skuza/vodka)**. Always verify your download against `SHA256SUMS.txt` from the same release before running it.
+> **Emilio C. está avanzando el código, manteniendo el repositorio y preparando las mejoras de esta versión de VODKA.** El objetivo es continuar el desarrollo y dejar los cambios disponibles públicamente para quienes quieran seguir el proyecto.
 
-VODKA (by **skuza**) is a high-performance standalone Windows x64 fork of `larp`, an Xbox Series compatibility layer. It runs the title from a copy you supply and focuses on pushing rendered frame rates, VRAM stability, and effortless PC setup.
+VODKA is a high-performance standalone Windows x64 fork of `larp`, an Xbox Series compatibility layer. It runs the title from a copy you supply and focuses on pushing rendered frame rates, VRAM stability, and effortless PC setup.
 
-**This repository and its release ZIP contain no original game files, game code, game assets, saves, caches, or proprietary SDK binaries.** Supply your own copy of the Xbox Series title. The project is independent of the game's developer and publisher. The layer uses replacement HLSL written by hand or adapted from the layer's own shader translation output. See `shaders/replace/README.md` in the source tree.
-
-## Community & support
-
-- Official website: [vodka.build](https://vodka.build/)
-- Chat, help and news: [VODKA on Fluxer](https://fluxer.gg/KWtkSeP9)
-- Support development: [Ko-fi](https://ko-fi.com/skuza)
-- Mirror (code and releases, used by the launcher when GitHub is down): [git.gtahub.st/skuza/vodka](https://git.gtahub.st/skuza/vodka)
+**This repository contains no original game files, game code, game assets, saves, caches, or proprietary SDK binaries.** Supply your own copy of the Xbox Series title. The layer uses replacement HLSL written by hand or adapted from the layer's own shader translation output. See `shaders/replace/README.md` in the source tree.
 
 ## Requirements
 
