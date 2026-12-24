@@ -10,12 +10,28 @@ VODKA is a high-performance standalone Windows x64 fork of `larp`, an Xbox Serie
 
 ## Requirements
 
-- **Minimum GPU** is **NVIDIA RTX** or **AMD Radeon RX 6000+ (RDNA 2+)**, with **8 GB or more of VRAM** on either family. NVIDIA RTX is the tested Windows configuration. GPUs without mesh shaders may show missing objects.
-- ⚠️ AMD Radeon support is experimental (RDNA 2 or newer). Even high-end GPUs may crash, show missing textures or fail to start. Start with FSR and frame generation off.
-- Selected Radeon RX 7000 cards enable the car glass shader by default. RX 6000, RX 9000 and unrecognized Radeon devices skip it because some drivers hang or crash during compilation. Car windows may appear dark or flicker when it is skipped. Set `LARP_AMD_GLASS_PREPASS=0` before starting the launcher to disable the shader on other Radeon cards.
-- Windows 10 or 11 x64 and an x86-64-v3 CPU with AVX2. For experimental Linux support, see the [Linux guide](linux/README.md).
-- A Direct3D 12 GPU and driver with enhanced barriers, Shader Model 6.6, Resource Binding Tier 3 for direct descriptor indexing, and support for 32-lane waves. Hardware ray tracing requires DXR. The benchmark below used an RTX 3070 and the Series S preset. Other GPUs, drivers, and the Series X preset may behave differently. [Direct3D 12 descriptor indexing requirements](https://microsoft.github.io/DirectX-Specs/d3d/HLSL_SM_6_6_DynamicResources.html#device-capability).
-- On Windows, Microsoft Direct3D 12 Agility SDK 1.620.2 beside the executable. The downloader also offers DLSS, FidelityFX, Streamline, and SDL3 for the features you use.
+- **Minimum GPU:** **NVIDIA RTX** or **AMD Radeon RX 6000+ (RDNA 2 or newer)** with **8 GB or more of VRAM**. This includes RX 6000 (RDNA 2), RX 7000 (RDNA 3) and compatible RX 9000 (RDNA 4) cards. GPUs without mesh shaders may show missing objects.
+- **AMD Radeon is supported**, but it remains **experimental** because some driver and shader-compiler combinations can still crash, show missing textures or fail during startup. Use a current AMD Adrenalin driver.
+- Selected RX 7000 cards enable the car-glass shader by default. RX 6000, RX 9000 and unrecognized Radeon devices may skip it to avoid driver hangs; car windows can look dark or flicker. Set `LARP_AMD_GLASS_PREPASS=0` to disable that shader explicitly.
+- **Windows 10 or 11 x64** and an **x86-64-v3 CPU with AVX2**. For experimental Linux support, see the [Linux guide](linux/README.md).
+- A Direct3D 12 GPU and driver with **enhanced barriers**, **Shader Model 6.6**, **Resource Binding Tier 3** for direct descriptor indexing and **32-lane wave** support. Mesh shaders are strongly recommended; GPUs without them may show missing objects. Hardware ray tracing requires DXR. [Direct3D 12 descriptor indexing requirements](https://microsoft.github.io/DirectX-Specs/d3d/HLSL_SM_6_6_DynamicResources.html#device-capability).
+- On Windows, keep **Microsoft Direct3D 12 Agility SDK 1.620.2** beside the executable. The launcher or `scripts/get-runtimes.ps1` can install the optional runtimes.
+
+### AMD Radeon and FSR
+
+- Radeon cards can use **AMD FidelityFX Super Resolution (FSR)** for upscaling. The runtime selects **FSR 4 on compatible cards** and falls back to **FSR 3.1** on cards that do not expose FSR 4.
+- Radeon also supports **FSR Frame Generation at 2×**: one generated frame is inserted between each pair of rendered frames. It needs the FidelityFX runtime, an active upscaler and additional VRAM. If the first launch is unstable, keep frame generation off, confirm normal gameplay, then enable it.
+- Install the verified AMD runtime with:
+
+  ```powershell
+  .\scripts\get-runtimes.ps1 -Components D3D12,FSR
+  ```
+
+  The launcher can also install it from **System → Runtimes**. For a direct launch, set `LARP_FSR_PATH` to the folder containing `amd_fidelityfx_loader_dx12.dll`, `amd_fidelityfx_upscaler_dx12.dll` and `amd_fidelityfx_framegeneration_dx12.dll`.
+- In the launcher, choose **FSR** under **Frame generation type** and **2×** under **Frame generation**. The equivalent `settings.ini` values are `frame_generator = fsr` and `frame_generation = 2x`.
+- **Intel XeSS** is another option on Radeon: Super Resolution and **2× XeSS Frame Generation** work on NVIDIA and AMD GPUs. XeSS 3×/4× requires Intel Arc. **DLSS and NVIDIA MFG-Unlocker are NVIDIA-only.**
+- Hardware ray tracing on Radeon is available on supported RDNA cards, but it is still more sensitive to driver and VRAM pressure. Start with the Series S profile and conservative graphics settings when troubleshooting.
+- If the AMD shader compiler crashes, update the Radeon driver, try the Series S profile, and retry with FSR frame generation disabled. Keep the game, saves and shader cache outside the source checkout.
 
 ## Quick start
 
