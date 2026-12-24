@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3 - GitHub Releases updater
+
+- The Windows launcher now checks the private development repository's GitHub Releases API and accepts only the paired `vodka-win64.zip` and `SHA256SUMS.txt` assets from the canonical release URLs.
+
 ## 0.9.2 - Flat frame pacing, DualSense support, mod profiles and Vietnamese
 
 ⚠️ AMD Radeon support is experimental (RDNA 2 or newer). Even high-end GPUs may crash, show missing textures or fail to start. Start with FSR and frame generation off.

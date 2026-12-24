@@ -37,9 +37,13 @@ pub(crate) fn installed_build_id(path: &Path) -> Option<String> {
     Some(std::str::from_utf8(stamp).ok()?.trim_end_matches(';').to_owned())
 }
 
-const RELEASE_HOST: &str = "git.gtahub.st";
-const RELEASE_API: &str = "https://git.gtahub.st/api/v1/repos/skuza/vodka/releases";
-const RELEASE_PAGE: &str = "https://git.gtahub.st/skuza/vodka/releases";
+const RELEASE_HOST: &str = "github.com";
+const RELEASE_API_HOST: &str = "api.github.com";
+const RELEASE_ASSET_HOST: &str = "release-assets.githubusercontent.com";
+const RELEASE_API: &str =
+    "https://api.github.com/repos/emilianochiny/lumen-runtime-local/releases";
+const RELEASE_PAGE: &str = "https://github.com/emilianochiny/lumen-runtime-local/releases";
+const LEGACY_RELEASE_PAGE: &str = "https://git.gtahub.st/skuza/vodka/releases";
 pub const ASSET_NAME: &str = "vodka-win64.zip";
 pub const CHECKSUMS_NAME: &str = "SHA256SUMS.txt";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -224,7 +228,7 @@ fn parse_checksum(contents: &str, filename: &str) -> Option<String> {
 }
 
 fn allowed_update_url(url: &str) -> bool {
-    Url::parse(url).is_ok_and(|url| is_release_host(&url))
+    Url::parse(url).is_ok_and(|url| is_release_host(&url) || is_legacy_release_asset(&url))
 }
 
 fn is_release_host(url: &Url) -> bool {
@@ -233,6 +237,28 @@ fn is_release_host(url: &Url) -> bool {
         && url.username().is_empty()
         && url.password().is_none()
         && url.host_str() == Some(RELEASE_HOST)
+}
+
+fn is_release_api_host(url: &Url) -> bool {
+    url.scheme() == "https"
+        && url.port().is_none()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.host_str() == Some(RELEASE_API_HOST)
+}
+
+fn is_release_asset_host(url: &Url) -> bool {
+    url.scheme() == "https"
+        && url.port().is_none()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.host_str() == Some(RELEASE_ASSET_HOST)
+}
+
+fn is_legacy_release_asset(url: &Url) -> bool {
+    url.as_str().starts_with(
+        "https://git.gtahub.st/skuza/vodka/releases/download/",
+    )
 }
 
 // Forgejo redirects each asset to a numbered attachment on lucia.st (#2490).
@@ -262,15 +288,27 @@ fn mirror_attachment(url: &Url) -> Option<(&str, &str)> {
 }
 
 fn allowed_response_url(url: &Url) -> bool {
-    is_release_host(url) || mirror_attachment(url).is_some()
+    is_release_host(url)
+        || is_release_api_host(url)
+        || is_release_asset_host(url)
+        || mirror_attachment(url).is_some()
 }
 
 fn allowed_redirect(previous: &[Url], next: &Url) -> bool {
-    // GTA Hub serves metadata directly. Only the requested attachment may redirect.
-    let ([original], Some((tag, name))) = (previous, mirror_attachment(next)) else {
+    let [original] = previous else {
         return false;
     };
-    original.as_str() == format!("{}/download/{tag}/{name}", RELEASE_PAGE)
+    if is_release_asset_host(next) {
+        return original
+            .as_str()
+            .starts_with(&format!("{RELEASE_PAGE}/download/"));
+    }
+    // GTA Hub serves metadata directly. Keep accepting its old numbered
+    // attachment redirects for rollback compatibility with older installs.
+    let Some((tag, name)) = mirror_attachment(next) else {
+        return false;
+    };
+    original.as_str() == format!("{LEGACY_RELEASE_PAGE}/download/{tag}/{name}")
 }
 
 fn http_client(timeout: Duration) -> Result<Client> {
@@ -848,11 +886,15 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
 #[cfg(test)]
 mod tests {
     #[test]
-    fn only_gtahub_can_supply_release_metadata_and_assets() {
-        assert!(allowed_update_url(RELEASE_API));
+    fn only_github_can_supply_release_metadata_and_assets() {
+        assert!(allowed_response_url(&url(RELEASE_API)));
+        assert!(allowed_update_url(
+            "https://github.com/emilianochiny/lumen-runtime-local/releases/download/v0.9.3/vodka-win64.zip"
+        ));
         for origin in [
             "https://git.vodka.build", "https://download.vodka.build",
-            "https://github.com", "https://api.github.com", "https://objects.githubusercontent.com",
+            "https://github.com.evil.example", "https://api.github.com.evil.example",
+            "https://objects.githubusercontent.com",
             "https://git.gtahub.st:8443", "https://user@git.gtahub.st", "http://git.gtahub.st",
         ] {
             assert!(!allowed_update_url(origin));
@@ -1601,7 +1643,10 @@ mod tests {
     #[test]
     fn mirror_prerelease_redirects_require_exact_packager_tags() {
         for tag in ["v1.2.3-beta.2", "v1.2.3-rc.10"] {
-            let original = url(&format!("{}/download/{tag}/{ASSET_NAME}", RELEASE_PAGE));
+            let original = url(&format!(
+                "{}/download/{tag}/{ASSET_NAME}",
+                LEGACY_RELEASE_PAGE
+            ));
             let next = url(&format!("https://lucia.st/git/skuza/vodka/{tag}/1/{ASSET_NAME}"));
             assert!(allowed_redirect(&[original], &next));
         }

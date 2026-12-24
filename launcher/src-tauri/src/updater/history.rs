@@ -293,7 +293,7 @@ mod tests {
         for nullable in [false, true] {
             let mut json = serde_json::json!({
                 "tag_name":"v0.5.0", "draft":false, "prerelease":false,
-                "html_url":"https://git.gtahub.st/skuza/vodka/releases/tag/v0.5.0"
+                "html_url":"https://github.com/emilianochiny/lumen-runtime-local/releases/tag/v0.5.0"
             });
             if nullable {
                 json["name"] = serde_json::Value::Null;
@@ -308,8 +308,8 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Live read-only request to GTA Hub"]
-    fn gtahub_history_and_exact_tags_are_usable() {
+    #[ignore = "Live read-only request to GitHub"]
+    fn github_history_and_exact_tags_are_usable() {
         let history = previous_releases().unwrap();
         let first = history.first().expect("no eligible versions");
         let tag = format!("v{}", first.latest_version);
